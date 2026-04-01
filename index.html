@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Smart Club Center – Bimbingan Belajar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #0D1B3E;
+    --navy2:   #152347;
+    --blue:    #1D4ED8;
+    --blue-lt: #3B6EF8;
+    --sky:     #EEF3FF;
+    --white:   #FFFFFF;
+    --text:    #1A2240;
+    --muted:   #6B7A9F;
+    --border:  #E4E9F5;
+    --accent:  #C8A84B;
+    --radius:  18px;
+    --shadow:  0 8px 32px rgba(13,27,62,.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sky);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* ── APP SHELL ── */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--white);
+    position: relative;
+    box-shadow: 0 0 80px rgba(0,0,0,.15);
+  }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    background: var(--navy);
+    padding: 16px 24px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    color: var(--white);
+    letter-spacing: .4px;
+  }
+  .logo-text span {
+    color: var(--accent);
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    background: rgba(200,168,75,.12);
+    padding: 4px 10px;
+    border-radius: 30px;
+    border: 1px solid rgba(200,168,75,.35);
+  }
+
+  /* ── SCREEN AREA ── */
+  .screens {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 28px 24px 24px;
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+    transition: opacity .35s ease, transform .35s ease;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 0 12px;
+    cursor: pointer;
+    transition: all .2s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .nav-icon {
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-icon svg { width: 100%; height: 100%; }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .3px;
+    color: var(--muted);
+    transition: color .2s;
+  }
+  .nav-item.active .nav-label { color: var(--blue); }
+  .nav-item.active .nav-icon svg path,
+  .nav-item.active .nav-icon svg circle,
+  .nav-item.active .nav-icon svg rect { stroke: var(--blue); }
+  .nav-item:not(.active) .nav-icon svg path,
+  .nav-item:not(.active) .nav-icon svg circle,
+  .nav-item:not(.active) .nav-icon svg rect { stroke: var(--muted); }
+  .nav-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--blue);
+    opacity: 0;
+    transition: opacity .2s;
+    margin-top: -2px;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  /* ── SECTION LABEL ── */
+  .sec-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* ── HOME SCREEN ── */
+  .home-hero {
+    background: linear-gradient(150deg, var(--navy) 0%, #1a3a7c 100%);
+    border-radius: var(--radius);
+    padding: 36px 28px 32px;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+  }
+  .home-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(200,168,75,.08);
+  }
+  .hero-tagline {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    line-height: 1.3;
+    font-weight: 700;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-sub {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(255,255,255,.70);
+    line-height: 1.6;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 13px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: opacity .2s, transform .15s;
+    position: relative; z-index: 1;
+    letter-spacing: .3px;
+  }
+  .btn-primary:active { opacity: .85; transform: scale(.97); }
+
+  .quick-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--sky);
+    border-radius: 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .stat-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .home-programs {
+    margin-bottom: 4px;
+  }
+  .prog-row {
+    display: flex;
+    gap: 12px;
+  }
+  .prog-pill {
+    flex: 1;
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: transform .15s, background .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .prog-pill:active { transform: scale(.97); }
+  .prog-pill:nth-child(2) { background: var(--blue); }
+  .prog-pill-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.5);
+    margin-bottom: 6px;
+  }
+  .prog-pill-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  /* ── TENTANG SCREEN ── */
+  .about-header {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    color: var(--white);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-header::before {
+    content: 'SCC';
+    position: absolute;
+    right: -10px; bottom: -18px;
+    font-family: 'Playfair Display', serif;
+    font-size: 90px;
+    font-weight: 700;
+    color: rgba(255,255,255,.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .about-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .about-header p {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.75;
+    color: rgba(255,255,255,.75);
+  }
+  .about-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+  .vision-card {
+    background: var(--sky);
+    border-radius: 14px;
+    padding: 20px 22px;
+    border-left: 3px solid var(--blue);
+    margin-bottom: 16px;
+  }
+  .vision-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: .5px;
+    margin-bottom: 8px;
+  }
+  .vision-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 400;
+  }
+
+  /* ── PROGRAM SCREEN ── */
+  .prog-header {
+    margin-bottom: 20px;
+  }
+  .prog-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--navy);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .prog-header p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .prog-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(13,27,62,.06);
+  }
+  .prog-card-head {
+    padding: 22px 24px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .prog-card-head.navy-bg {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a7c 100%);
+  }
+  .prog-card-head.blue-bg {
+    background: linear-gradient(135deg, var(--blue) 0%, #3B6EF8 100%);
+  }
+  .prog-card-head h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--white);
+    font-weight: 700;
+  }
+  .prog-card-head p {
+    font-size: 12px;
+    color: rgba(255,255,255,.6);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+  .prog-card-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: rgba(255,255,255,.12);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .prog-card-body {
+    padding: 18px 24px 22px;
+  }
+  .prog-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .prog-feature:last-child { margin-bottom: 0; }
+  .prog-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .prog-dot.navy { background: var(--navy); }
+  .prog-feature-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .prog-feature-text strong { font-weight: 600; color: var(--navy); }
+  .prog-level-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .level-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--sky);
+    color: var(--navy);
+    border: 1px solid var(--border);
+    letter-spacing: .3px;
+  }
+
+  /* ── KEUNGGULAN ── */
+  .unggulan-header {
+    margin-bottom: 20px;
+  }
+  .unggulan-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--navy);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .unggulan-header p {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .unggulan-card {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 20px 22px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    background: var(--white);
+    box-shadow: 0 2px 10px rgba(13,27,62,.05);
+  }
+  .unggulan-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--border);
+    line-height: 1;
+    flex-shrink: 0;
+    min-width: 32px;
+  }
+  .unggulan-content h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 5px;
+  }
+  .unggulan-content p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .affiliation-bar {
+    background: var(--sky);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .affil-line { width: 3px; height: 36px; background: var(--accent); border-radius: 2px; flex-shrink: 0; }
+  .affil-text { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .affil-text strong { color: var(--navy); font-weight: 600; }
+
+  /* ── LOKASI SCREEN ── */
+  .lokasi-header {
+    margin-bottom: 20px;
+  }
+  .lokasi-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--navy);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .lokasi-header p { font-size: 13px; color: var(--muted); }
+  .address-card {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: var(--radius);
+    padding: 24px 24px;
+    margin-bottom: 18px;
+  }
+  .address-card .al { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+  .address-card h3 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 6px; }
+  .address-card p { font-size: 13px; color: rgba(255,255,255,.65); line-height: 1.6; }
+  .map-wrap {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .map-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 220px;
+    border: none;
+  }
+  .maps-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--sky);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    color: var(--navy);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .maps-btn:active { background: var(--border); }
+
+  /* ── KONTAK SCREEN ── */
+  .kontak-header {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 30px 26px;
+    color: var(--white);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .kontak-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .kontak-header p {
+    font-size: 13px;
+    color: rgba(255,255,255,.65);
+    line-height: 1.65;
+  }
+  .wa-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #25D366;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    text-decoration: none;
+    color: var(--white);
+    margin-bottom: 16px;
+    transition: opacity .2s, transform .15s;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 4px 20px rgba(37,211,102,.30);
+  }
+  .wa-main:active { opacity: .9; transform: scale(.98); }
+  .wa-icon { width: 44px; height: 44px; flex-shrink: 0; }
+  .wa-text { font-size: 14px; font-weight: 600; }
+  .wa-sub { font-size: 12px; font-weight: 300; opacity: .8; margin-top: 2px; }
+  .info-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .info-chip {
+    flex: 1;
+    background: var(--sky);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .info-chip .ic-label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .info-chip .ic-val { font-size: 13px; font-weight: 600; color: var(--navy); }
+
+  /* ── FLOATING WA ── */
+  .float-wa {
+    position: fixed;
+    bottom: 88px;
+    right: 20px;
+    z-index: 100;
+    width: 52px; height: 52px;
+    background: #25D366;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 18px rgba(37,211,102,.4);
+    text-decoration: none;
+    transition: transform .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .float-wa:active { transform: scale(.92); }
+  .float-wa svg { width: 26px; height: 26px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: .35;
+    flex-shrink: 0;
+    letter-spacing: .5px;
+  }
+
+  /* scrollbar */
+  .screen::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="logo-text">Smart Club <span>Center</span></div>
+    <div class="badge">SCC</div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="home-hero">
+        <div class="hero-tagline">Bimbingan Belajar Terpercaya</div>
+        <div class="hero-title">Bimbingan Belajar Berkualitas untuk Masa Depan</div>
+        <div class="hero-sub">Belajar lebih mudah, efektif, dan terarah — bersama pengajar berpengalaman.</div>
+        <a href="https://wa.me/6281384041189" target="_blank" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          Daftar Sekarang
+        </a>
+      </div>
+
+      <div class="quick-stats">
+        <div class="stat-card">
+          <div class="stat-num">2+</div>
+          <div class="stat-desc">Program unggulan tersedia</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">100%</div>
+          <div class="stat-desc">Fokus pada hasil belajar</div>
+        </div>
+      </div>
+
+      <div class="sec-label">Program Kami</div>
+      <div class="home-programs">
+        <div class="prog-row">
+          <div class="prog-pill" onclick="goTo('program')">
+            <div class="prog-pill-label">Kelas</div>
+            <div class="prog-pill-name">English</div>
+          </div>
+          <div class="prog-pill" onclick="goTo('program')">
+            <div class="prog-pill-label">Kelas</div>
+            <div class="prog-pill-name">Math</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TENTANG -->
+    <div class="screen" id="screen-tentang">
+      <div class="about-header">
+        <h2>Tentang Kami</h2>
+        <p>Smart Club Center adalah bimbingan belajar yang membantu siswa memahami pelajaran dengan metode sederhana, efektif, dan mudah dipahami.</p>
+      </div>
+
+      <div class="vision-card">
+        <h4>Visi</h4>
+        <p>Menjadi bimbingan belajar terpercaya yang membantu setiap siswa meraih potensi terbaiknya dengan pendekatan yang personal dan terstruktur.</p>
+      </div>
+      <div class="vision-card">
+        <h4>Misi</h4>
+        <p>Menyediakan program belajar yang sederhana namun efektif, dengan pengajar berpengalaman yang berkomitmen pada perkembangan setiap siswa.</p>
+      </div>
+      <div class="vision-card">
+        <h4>Pendekatan</h4>
+        <p>Kami percaya setiap anak memiliki cara belajar yang unik. Metode kami menyesuaikan kebutuhan tiap siswa agar hasil belajar lebih optimal.</p>
+      </div>
+
+      <div class="affiliation-bar">
+        <div class="affil-line"></div>
+        <div class="affil-text">Pengajar kami berpengalaman dari <strong>Primagama Karawang</strong> — salah satu lembaga pendidikan terkemuka di Indonesia.</div>
+      </div>
+    </div>
+
+    <!-- PROGRAM -->
+    <div class="screen" id="screen-program">
+      <div class="prog-header">
+        <h2>Program Belajar</h2>
+        <p>Dua program utama kami dirancang untuk memperkuat kemampuan akademik siswa secara terarah.</p>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-card-head navy-bg">
+          <div>
+            <h3>English</h3>
+            <p>Bahasa Inggris Komunikatif</p>
+          </div>
+          <div class="prog-card-num">01</div>
+        </div>
+        <div class="prog-card-body">
+          <div class="prog-feature">
+            <div class="prog-dot navy"></div>
+            <div class="prog-feature-text"><strong>Grammar & Structure</strong> — Membangun fondasi tata bahasa yang kuat dan tepat.</div>
+          </div>
+          <div class="prog-feature">
+            <div class="prog-dot navy"></div>
+            <div class="prog-feature-text"><strong>Reading & Comprehension</strong> — Meningkatkan kemampuan membaca dan pemahaman teks.</div>
+          </div>
+          <div class="prog-feature">
+            <div class="prog-dot navy"></div>
+            <div class="prog-feature-text"><strong>Persiapan Ujian</strong> — Materi khusus untuk UTS, UAS, dan ujian nasional.</div>
+          </div>
+          <div class="prog-level-row">
+            <span class="level-chip">SD</span>
+            <span class="level-chip">SMP</span>
+            <span class="level-chip">SMA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-card-head blue-bg">
+          <div>
+            <h3>Mathematics</h3>
+            <p>Matematika Sistematis</p>
+          </div>
+          <div class="prog-card-num">02</div>
+        </div>
+        <div class="prog-card-body">
+          <div class="prog-feature">
+            <div class="prog-dot"></div>
+            <div class="prog-feature-text"><strong>Konsep Dasar</strong> — Pemahaman konsep yang kuat sebagai pondasi belajar.</div>
+          </div>
+          <div class="prog-feature">
+            <div class="prog-dot"></div>
+            <div class="prog-feature-text"><strong>Problem Solving</strong> — Melatih kemampuan memecahkan soal secara sistematis.</div>
+          </div>
+          <div class="prog-feature">
+            <div class="prog-dot"></div>
+            <div class="prog-feature-text"><strong>Latihan Intensif</strong> — Bank soal dan drill untuk meningkatkan kecepatan & akurasi.</div>
+          </div>
+          <div class="prog-level-row">
+            <span class="level-chip">SD</span>
+            <span class="level-chip">SMP</span>
+            <span class="level-chip">SMA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOKASI -->
+    <div class="screen" id="screen-lokasi">
+      <div class="lokasi-header">
+        <h2>Lokasi Kami</h2>
+        <p>Temukan kami di Karawang — mudah dijangkau dari berbagai wilayah sekitar.</p>
+      </div>
+
+      <div class="address-card">
+        <div class="al">Alamat</div>
+        <h3>Smart Club Center</h3>
+        <p>Karawang, Blok T<br>Jawa Barat, Indonesia</p>
+      </div>
+
+      <div class="map-wrap">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3965.70321!2d107.29!3d-6.31!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTgnMzYuMCJTIDEwN8KwMTcnMjQuMCJF!5e0!3m2!1sid!2sid!4v1620000000000"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Lokasi Smart Club Center">
+        </iframe>
+      </div>
+
+      <a href="https://maps.app.goo.gl/MmjEjsJtAmrh2XCL7?g_st=ac" target="_blank" class="maps-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Buka di Google Maps
+      </a>
+    </div>
+
+    <!-- KONTAK -->
+    <div class="screen" id="screen-kontak">
+      <div class="kontak-header">
+        <h2>Hubungi Kami</h2>
+        <p>Ada pertanyaan tentang program atau pendaftaran? Kami siap membantu Anda.</p>
+      </div>
+
+      <a href="https://wa.me/6281384041189" target="_blank" class="wa-main">
+        <svg class="wa-icon" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+        </svg>
+        <div>
+          <div class="wa-text">Chat via WhatsApp</div>
+          <div class="wa-sub">+62 813-8404-1189 · Respon cepat</div>
+        </div>
+      </a>
+
+      <div class="info-row">
+        <div class="info-chip">
+          <div class="ic-label">Jam Operasional</div>
+          <div class="ic-val">Senin – Minggu</div>
+        </div>
+        <div class="info-chip">
+          <div class="ic-label">Lokasi</div>
+          <div class="ic-val">Karawang, Blok T</div>
+        </div>
+      </div>
+
+      <div class="vision-card" style="margin-top:4px">
+        <h4>Pendaftaran Baru</h4>
+        <p>Untuk mendaftar, cukup kirim pesan WhatsApp dengan menyebutkan nama siswa, kelas, dan program yang diminati. Kami akan menghubungi Anda untuk informasi selanjutnya.</p>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-screen="home" onclick="goTo('home')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="nav-label">Home</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" data-screen="tentang" onclick="goTo('tentang')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+      </div>
+      <div class="nav-label">Tentang</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" data-screen="program" onclick="goTo('program')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1"/>
+          <rect x="14" y="3" width="7" height="5" rx="1"/>
+          <rect x="14" y="12" width="7" height="9" rx="1"/>
+          <rect x="3" y="16" width="7" height="5" rx="1"/>
+        </svg>
+      </div>
+      <div class="nav-label">Program</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" data-screen="lokasi" onclick="goTo('lokasi')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <div class="nav-label">Lokasi</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" data-screen="kontak" onclick="goTo('kontak')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.09h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6 6l1-1c.6-.6 1.4-.78 2.11-.45.91.34 1.85.57 2.81.7a2 2 0 0 1 1.72 2.02z"/>
+        </svg>
+      </div>
+      <div class="nav-label">Kontak</div>
+      <div class="nav-dot"></div>
+    </div>
+  </nav>
+
+  <footer>© Habibie &amp; SCC</footer>
+
+</div><!-- /app-shell -->
+
+<!-- FLOATING WA BUTTON -->
+<a href="https://wa.me/6281384041189" target="_blank" class="float-wa" title="Chat WhatsApp">
+  <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+  </svg>
+</a>
+
+<script>
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    document.querySelector(`.nav-item[data-screen="${id}"]`).classList.add('active');
+    // scroll screen to top
+    document.getElementById('screen-' + id).scrollTop = 0;
+  }
+</script>
+
+</body>
+  </html>
